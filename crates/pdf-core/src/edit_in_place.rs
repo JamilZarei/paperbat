@@ -1695,7 +1695,7 @@ fn detect_line_alignment(
 /// Inspect a PDF page's actual content stream and extract unified, non-overlapping editable text
 /// lines and embedded images with exact glyph-metric bounding boxes.
 pub fn inspect_page_elements(path: &Path, page_1based: u32) -> Result<PageEditableContent> {
-    let doc = Document::load(path)?;
+    let doc = crate::load::document(path)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -2439,7 +2439,7 @@ pub fn edit_text_block_styled(
     style: &TextEditStyle,
     output: &Path,
 ) -> Result<()> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -2740,7 +2740,7 @@ pub fn find_and_replace_text(
     if find.is_empty() {
         return Err(PdfError::InvalidInput("Search text cannot be empty".into()));
     }
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages_map = doc.get_pages();
     let total = pages_map.len() as u32;
     let targets: Vec<u32> = match page_1based {
@@ -2949,7 +2949,7 @@ pub fn replace_pdf_image(
     new_image_path: &Path,
     output: &Path,
 ) -> Result<()> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -3056,7 +3056,7 @@ pub fn delete_pdf_image(
     op_index: usize,
     output: &Path,
 ) -> Result<()> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {

@@ -333,7 +333,7 @@ fn list_bookmarks_from_doc(doc: &Document, total_pages: u32, pages: &BTreeMap<u3
 
 /// List all bookmarks / outline items from a PDF's `/Outlines` tree with cycle protection.
 pub fn list_bookmarks(path: &Path) -> Result<Vec<BookmarkItem>> {
-    let doc = Document::load(path)?;
+    let doc = crate::load::document(path)?;
     let pages = doc.get_pages();
     let total_pages = pages.len() as u32;
     Ok(list_bookmarks_from_doc(&doc, total_pages, &pages))
@@ -508,7 +508,7 @@ fn discover_form_fields(doc: &Document) -> Vec<DiscoveredField> {
 
 /// List all interactive `/AcroForm` fields in a PDF.
 pub fn list_form_fields(path: &Path) -> Result<Vec<FormFieldInfo>> {
-    let doc = Document::load(path)?;
+    let doc = crate::load::document(path)?;
     let discovered = discover_form_fields(&doc);
     Ok(discovered
         .into_iter()
@@ -736,7 +736,7 @@ pub fn fill_form_fields(
     values: &HashMap<String, String>,
     output: &Path,
 ) -> Result<usize> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let discovered = discover_form_fields(&doc);
     let mut updated = 0usize;
 
@@ -979,7 +979,7 @@ fn collect_image_draw_sizes_pt(doc: &Document, page_id: ObjectId) -> HashMap<Str
 /// document metadata, encryption, and page size consistency, returning a 0-100 quality score.
 pub fn preflight_audit(path: &Path) -> Result<PreflightReport> {
     let file_size_bytes = std::fs::metadata(path)?.len();
-    let doc = Document::load(path)?;
+    let doc = crate::load::document(path)?;
     let pdf_version = doc.version.clone();
     let encrypted = doc.is_encrypted();
     let pages = doc.get_pages();
@@ -1147,7 +1147,7 @@ pub fn preflight_audit(path: &Path) -> Result<PreflightReport> {
 /// Insert a clean A4 blank page after `after_page_1based` (or at the very beginning when `0`).
 /// Returns the new total page count.
 pub fn insert_blank_page(input: &Path, after_page_1based: u32, output: &Path) -> Result<u32> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let source_pages = doc.get_pages();
     let total = source_pages.len() as u32;
 
@@ -1218,7 +1218,7 @@ pub fn burst_pdf(input: &Path, pages_per_chunk: u32, output_dir: &Path) -> Resul
         ));
     }
 
-    let doc = Document::load(input)?;
+    let doc = crate::load::document(input)?;
     let total = doc.get_pages().len() as u32;
     if total == 0 {
         return Err(PdfError::InvalidInput("Input PDF has no pages".into()));
@@ -1326,7 +1326,7 @@ pub fn split_pdf_by_bookmarks(
     max_depth: u32,
     output_dir: &Path,
 ) -> Result<Vec<BookmarkSplitFile>> {
-    let doc = Document::load(input)?;
+    let doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     if total == 0 {
@@ -1430,7 +1430,7 @@ pub fn insert_image_on_page(
     rect: NormalizedRect,
     output: &Path,
 ) -> Result<()> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {

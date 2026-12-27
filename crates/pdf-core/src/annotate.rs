@@ -120,7 +120,7 @@ pub fn add_text_annotation_rich(
     if text.trim().is_empty() {
         return Err(PdfError::InvalidInput("Text cannot be empty".into()));
     }
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -320,7 +320,7 @@ pub fn add_highlight_rect(
     color: RgbColor,
     output: &Path,
 ) -> Result<()> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -486,7 +486,7 @@ pub fn add_stamp(
     if clean.is_empty() {
         return Err(PdfError::InvalidInput("Stamp label cannot be empty".into()));
     }
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -754,7 +754,7 @@ pub fn add_watermark(
             "Watermark text cannot be empty".into(),
         ));
     }
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let page_ids: Vec<ObjectId> = doc.get_pages().into_values().collect();
     let count = page_ids.len() as u32;
     let size = font_size.clamp(18.0, 120.0);

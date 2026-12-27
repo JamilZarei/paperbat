@@ -124,7 +124,7 @@ pub fn merge_pdfs(inputs: &[PathBuf], output: &Path) -> Result<u32> {
     let mut structure = MergeStructure::default();
     let mut page_offset: i64 = 0;
     for (index, path) in inputs.iter().enumerate() {
-        let mut doc = Document::load(path)?;
+        let mut doc = crate::load::document(path)?;
         doc.renumber_objects_with(max_id);
         max_id = doc.max_id + 1;
 
@@ -1171,7 +1171,7 @@ fn replace_font_token(text: &str, old: &str, new: &str) -> String {
 
 /// Extract specific pages (preserving requested order) into a new PDF.
 pub fn split_pdf(input: &Path, page_spec: &str, output: &Path) -> Result<u32> {
-    let doc = Document::load(input)?;
+    let doc = crate::load::document(input)?;
     let total = doc.get_pages().len() as u32;
     let pages = parse_page_ranges(page_spec, total)?;
     let transforms: Vec<PageTransform> = pages
@@ -1196,7 +1196,7 @@ pub fn reorder_and_transform(
         ));
     }
 
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let source_pages = doc.get_pages();
     let total = source_pages.len() as u32;
 
@@ -1304,8 +1304,8 @@ pub fn insert_file_pages_after(
         }
     };
 
-    let base_pages = Document::load(base_pdf)?.get_pages().len() as u32;
-    let ins_pages = Document::load(&src_pdf)?.get_pages().len() as u32;
+    let base_pages = crate::load::document(base_pdf)?.get_pages().len() as u32;
+    let ins_pages = crate::load::document(&src_pdf)?.get_pages().len() as u32;
     if ins_pages == 0 {
         return Err(PdfError::InvalidInput(
             "Selected file contains no pages to insert.".into(),
@@ -1356,7 +1356,7 @@ pub fn rotate_pages(
             "Rotation degrees must be a multiple of 90".into(),
         ));
     }
-    let doc = Document::load(input)?;
+    let doc = crate::load::document(input)?;
     let total = doc.get_pages().len() as u32;
     let target_set: Option<std::collections::HashSet<u32>> = pages
         .filter(|p| !p.is_empty())

@@ -117,7 +117,7 @@ fn escape_html(input: &str) -> String {
 /// Export a PDF to clean Markdown with `# Document Title`, `## Page N` headers, and paragraph spacing.
 /// Returns the number of pages exported.
 pub fn export_to_markdown(input: &Path, output: &Path) -> Result<usize> {
-    let doc = Document::load(input)?;
+    let doc = crate::load::document(input)?;
     let page_map = doc.get_pages();
     let total = page_map.len() as u32;
     let title = document_title_from_doc(&doc, input);
@@ -147,7 +147,7 @@ pub fn export_to_markdown(input: &Path, output: &Path) -> Result<usize> {
 /// Export a PDF to a standalone responsive HTML5 document with escaped text and page sections.
 /// Returns the number of pages exported.
 pub fn export_to_html(input: &Path, output: &Path) -> Result<usize> {
-    let doc = Document::load(input)?;
+    let doc = crate::load::document(input)?;
     let page_map = doc.get_pages();
     let total = page_map.len() as u32;
     let title = document_title_from_doc(&doc, input);
@@ -307,7 +307,7 @@ fn split_docx_bidi_runs(text: &str) -> Vec<(bool, String)> {
 /// and page breaks - 100% pure Rust with zero external dependencies.
 /// Returns the number of pages exported.
 pub fn export_to_docx(input: &Path, output: &Path) -> Result<usize> {
-    let doc = Document::load(input)?;
+    let doc = crate::load::document(input)?;
     let page_map = doc.get_pages();
     let total = page_map.len() as u32;
     let title = document_title_from_doc(&doc, input);

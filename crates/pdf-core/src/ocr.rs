@@ -1664,7 +1664,7 @@ where
         cfg!(target_os = "windows"),
     )?;
 
-    let pdf_bytes = std::fs::read(input)?;
+    let pdf_bytes = crate::load::read(input)?;
     let mut doc = match Document::load_mem(&pdf_bytes) {
         Ok(d) => d,
         Err(lopdf::Error::InvalidPassword | lopdf::Error::Decryption(_)) => {

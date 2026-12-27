@@ -120,7 +120,7 @@ fn set_page_annots(
 
 /// List all non-link, non-widget, non-popup annotations (comments and drawings) across the PDF.
 pub fn list_annotations(input: &Path) -> Result<Vec<DocumentAnnotation>> {
-    let doc = Document::load(input)?;
+    let doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let mut out = Vec::new();
 
@@ -264,7 +264,7 @@ pub fn update_annotation(
     done: Option<bool>,
     output: &Path,
 ) -> Result<()> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -327,7 +327,7 @@ pub fn delete_annotation(
     annot_index: usize,
     output: &Path,
 ) -> Result<()> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -521,7 +521,7 @@ fn ensure_font(doc: &mut Document, page_id: ObjectId, bold: bool) -> Result<Stri
 
 /// Strip hidden document metadata (/Info dictionary and /Metadata XMP streams) for privacy/redaction hygiene.
 pub fn sanitize_metadata(input: &Path, output: &Path) -> Result<u32> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let mut stripped = 0u32;
 
     if let Some(info_ref) = doc.trailer.remove(b"Info") {
@@ -562,7 +562,7 @@ pub fn add_sticky_note(
             "Comment text cannot be empty".into(),
         ));
     }
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -670,7 +670,7 @@ pub fn add_freehand_ink(
     if strokes.is_empty() {
         return Err(PdfError::InvalidInput("No ink strokes provided".into()));
     }
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let pages = doc.get_pages();
     let total = pages.len() as u32;
     let Some(&page_id) = pages.get(&page_1based) else {
@@ -763,7 +763,7 @@ pub fn crop_pages(
     pages: Option<&[u32]>,
     output: &Path,
 ) -> Result<u32> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let page_map = doc.get_pages();
     let target_set: Option<HashSet<u32>> = pages
         .filter(|p| !p.is_empty())
@@ -839,7 +839,7 @@ pub fn crop_page_to_rect(
         output,
     )?;
 
-    let mut doc = Document::load(output)?;
+    let mut doc = crate::load::document(output)?;
     let page_id = *doc
         .get_pages()
         .get(&1)
@@ -877,7 +877,7 @@ pub fn add_header_footer_bates(
     cfg: &HeaderFooterConfig,
     output: &Path,
 ) -> Result<u32> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let page_list: Vec<(u32, ObjectId)> = doc.get_pages().into_iter().collect();
     let total = page_list.len() as u32;
     let size = cfg.font_size.clamp(7.0, 20.0);
@@ -997,7 +997,7 @@ pub fn update_metadata(
     keywords: Option<&str>,
     output: &Path,
 ) -> Result<()> {
-    let mut doc = Document::load(input)?;
+    let mut doc = crate::load::document(input)?;
     let info_id = if let Ok(Object::Reference(id)) = doc.trailer.get(b"Info") {
         *id
     } else {
@@ -1029,8 +1029,8 @@ pub fn update_metadata(
 
 /// Visually and textually compare two PDFs on a given 1-based page (highlights changed pixels in magenta).
 pub fn compare_pdfs(path_a: &Path, path_b: &Path, page_1based: u32) -> Result<CompareReport> {
-    let doc_a = Document::load(path_a)?;
-    let doc_b = Document::load(path_b)?;
+    let doc_a = crate::load::document(path_a)?;
+    let doc_b = crate::load::document(path_b)?;
     let pages_a = doc_a.get_pages().len() as u32;
     let pages_b = doc_b.get_pages().len() as u32;
     let page = page_1based.clamp(1, pages_a.min(pages_b).max(1));
@@ -1118,7 +1118,7 @@ pub fn compare_pdfs(path_a: &Path, path_b: &Path, page_1based: u32) -> Result<Co
 
 /// 100% offline, zero-API extractive document summarizer in pure Rust (TF-weighted key sentences).
 pub fn summarize_pdf(path: &Path, max_points: usize) -> Result<PdfSummary> {
-    let doc = Document::load(path)?;
+    let doc = crate::load::document(path)?;
     let page_count = doc.get_pages().len() as u32;
     let raw = extract_text(path, None).unwrap_or_default();
     let words: Vec<&str> = raw.split_whitespace().collect();

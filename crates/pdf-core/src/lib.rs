@@ -10,6 +10,7 @@ pub mod fonts;
 pub mod forms_bookmarks;
 pub mod inspect;
 pub mod layout;
+mod load;
 pub mod ocr;
 pub mod organize;
 mod page;

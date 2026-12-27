@@ -108,7 +108,8 @@ pub(crate) fn encode_rgb_png(rgb: &RgbImage) -> Result<Vec<u8>> {
     encode_fast_rgb_png(rgb)
 }
 
-pub(crate) fn parse_pdf(pdf_bytes: Vec<u8>) -> Result<Pdf> {
+pub(crate) fn parse_pdf(mut pdf_bytes: Vec<u8>) -> Result<Pdf> {
+    crate::load::normalize_xref(&mut pdf_bytes);
     Pdf::new(Arc::new(pdf_bytes))
         .map_err(|e| PdfError::Render(format!("Could not parse PDF for rendering: {e:?}")))
 }
@@ -291,11 +292,7 @@ impl PdfRenderCache {
             return Ok(pdf);
         }
 
-        let bytes = std::fs::read(&key.path)?;
-        let pdf =
-            Arc::new(Pdf::new(Arc::new(bytes)).map_err(|e| {
-                PdfError::Render(format!("Could not parse PDF for rendering: {e:?}"))
-            })?);
+        let pdf = Arc::new(parse_pdf(std::fs::read(&key.path)?)?);
 
         if let Ok(mut guard) = self.inner.lock() {
             guard.stats.doc_misses += 1;
@@ -401,7 +398,7 @@ pub fn export_pages_to_images(
     pages: Option<&[u32]>,
 ) -> Result<Vec<PathBuf>> {
     std::fs::create_dir_all(output_dir)?;
-    let bytes = std::fs::read(input)?;
+    let bytes = crate::load::read(input)?;
     let pdf = Pdf::new(Arc::new(bytes))
         .map_err(|e| PdfError::Render(format!("Could not parse PDF for export: {e:?}")))?;
 
