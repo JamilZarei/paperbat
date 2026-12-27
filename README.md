@@ -9,11 +9,10 @@
 <p align="center"><b>A free, offline PDF editor built in pure Rust. Comes as a desktop app, a CLI, and a 23-tool MCP server.</b></p>
 
 <p align="center">
-  <a href="https://github.com/TargetZero1/paperbat/releases/latest"><img src="https://img.shields.io/github/v/release/TargetZero1/paperbat?color=e5484d&amp;label=release" alt="Release"></a>
+  <a href="https://github.com/JamilZarei/paperbat/releases/latest"><img src="https://img.shields.io/github/v/release/JamilZarei/paperbat?color=e5484d&amp;label=fork%20release" alt="Fork release"></a>
   <img src="https://img.shields.io/badge/unsafe_code-forbid-34d399" alt="forbid unsafe_code">
   <img src="https://img.shields.io/badge/offline-zero%20telemetry-22c55e" alt="Offline, zero telemetry">
   <img src="https://img.shields.io/badge/Rust-2024%20Edition-e05a3a" alt="Rust 2024">
-  <img src="https://img.shields.io/badge/Windows%20Installer-6.30%20MB-38bdf8" alt="6.30 MB installer">
   <img src="https://img.shields.io/badge/languages-21-a855f7" alt="21 languages">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License">
 </p>
@@ -28,11 +27,13 @@
   <a href="#building-from-source">Build</a>
 </p>
 
-<p align="center">
-  Windows Scoop (live) <code>scoop bucket add paperbat https://github.com/TargetZero1/paperbat &amp;&amp; scoop install paperbat/paperbat</code><br>
-  Windows Winget (PR open) <code>winget install TargetZero1.Paperbat</code><br>
-  Linux AppImageHub (live) or grab binaries straight from <a href="https://github.com/TargetZero1/paperbat/releases/latest"><b>the latest GitHub release</b></a>
-</p>
+## What this fork fixes
+
+Some PDFs open in other viewers but fail in [Paperbat 1.1.6](https://github.com/TargetZero1/paperbat) with `PDF structure error: couldn't parse input`. This fork opens those files directly when the cause is a classic cross-reference (`xref`) table whose rows end with two carriage returns (`CR CR`).
+
+Paperbat uses this table to locate objects in the PDF. The [compatibility fix](crates/pdf-core/src/load.rs) changes `CR CR` to `CR LF` in matching 20-byte records in memory. All byte offsets stay the same. Opening a document leaves the original file untouched.
+
+**[Download the Windows x64 build of this fork](https://github.com/JamilZarei/paperbat/releases/latest)** · [See the code change](https://github.com/JamilZarei/paperbat/commit/1f6d4229daf36d35846ab25e3c01a17172bf8e16)
 
 <br>
 
@@ -141,7 +142,13 @@ Timing numbers below are end-to-end CLI runs (process startup, PDF parse, and wr
 
 ## Install
 
-### Package managers
+### This fork on Windows x64
+
+Download the ZIP from [this fork's releases](https://github.com/JamilZarei/paperbat/releases/latest). Extract the entire folder, keep `WebView2Loader.dll` next to `paperbat-desktop.exe`, and run the executable. If another copy of Paperbat is running, quit it first with **Ctrl+Q** after saving your work. The app uses the Microsoft Edge WebView2 Runtime.
+
+The in-app updater, package managers and downloads below point to the upstream project. Use the fork's releases to keep the double-CR fix.
+
+### Upstream package managers
 
 Windows Scoop bucket (live now)
 
@@ -158,7 +165,7 @@ winget install TargetZero1.Paperbat
 
 Linux AppImageHub already lists Paperbat with `.zsync` delta updates. Packaging manifests for Chocolatey, AUR, and Flatpak live inside [`packaging/`](packaging/) if you prefer to install or maintain them there.
 
-### Direct downloads (`v1.1.6`)
+### Upstream direct downloads (`v1.1.6`)
 
 Grab packages from the [latest GitHub release](https://github.com/TargetZero1/paperbat/releases/latest). Every release ships a `SHA256SUMS.txt` file so you can check integrity after downloading.
 
